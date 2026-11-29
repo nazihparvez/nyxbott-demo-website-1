@@ -253,9 +253,9 @@
       </div>
       <div class="flex items-center gap-2">
         <button id="clear-cart-btn" class="text-xs font-bold text-stone-500 hover:text-red-600 px-2 py-2">Clear</button>
-        <button id="whatsapp-order-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md flex items-center gap-2 transition">
-          <span>Send Order on WhatsApp</span>
-          <span>&#8594;</span>
+        <button id="whatsapp-order-btn" class="bg-green-600 hover:bg-green-700 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md flex items-center gap-2 transition">
+          <span id="whatsapp-btn-label">Send Order on WhatsApp</span>
+          <span id="whatsapp-btn-arrow">&#8594;</span>
         </button>
       </div>
     </div>
@@ -299,6 +299,7 @@
       googleReviewUrl: "https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review",
       address: "Shop 4, Green Park Main Road, Near City College",
       hours: "Mon – Sun: 8:30 AM – 10:30 PM",
+      orderCooldownSeconds: 5,   // Cooldown in seconds after clicking Send Order
 
       // Paste published Google Sheet CSV links here (leave empty "" to use default demo data below)
       spotlightCsvUrl: "",
@@ -420,6 +421,8 @@
     let currentSlide = 0;
     let activeCategory = "All";
     const cart = {}; // { itemId: quantity }
+    let cooldownRemaining = 0;
+    let cooldownTimer = null;
 
     function renderSpotlight() {
       const track = document.getElementById("spotlight-track");
@@ -505,6 +508,40 @@
       updateOrderBar();
     }
 
+    function syncOrderButtonState() {
+      const btn = document.getElementById("whatsapp-order-btn");
+      const label = document.getElementById("whatsapp-btn-label");
+      const arrow = document.getElementById("whatsapp-btn-arrow");
+
+      if (cooldownRemaining > 0) {
+        btn.disabled = true;
+        label.textContent = `Sent! Wait ${cooldownRemaining}s...`;
+        arrow.classList.add("hidden");
+      } else {
+        btn.disabled = false;
+        label.textContent = "Send Order on WhatsApp";
+        arrow.classList.remove("hidden");
+      }
+    }
+
+    function startButtonCooldown() {
+      const seconds = Number(CAFE_CONFIG.orderCooldownSeconds) || 0;
+      if (seconds <= 0) return;
+
+      clearInterval(cooldownTimer);
+      cooldownRemaining = seconds;
+      syncOrderButtonState();
+
+      cooldownTimer = setInterval(() => {
+        cooldownRemaining -= 1;
+        if (cooldownRemaining <= 0) {
+          cooldownRemaining = 0;
+          clearInterval(cooldownTimer);
+        }
+        syncOrderButtonState();
+      }, 1000);
+    }
+
     function updateOrderBar() {
       const entries = Object.entries(cart);
       const bar = document.getElementById("order-bar");
@@ -523,10 +560,12 @@
       });
       document.getElementById("cart-count").textContent = totalItems;
       document.getElementById("cart-total").textContent = totalPrice;
+      syncOrderButtonState();
       bar.classList.remove("translate-y-full");
     }
 
     function sendWhatsAppOrder() {
+      if (cooldownRemaining > 0) return;
       const entries = Object.entries(cart);
       if (!entries.length) return;
       let lines = [`Hi ${CAFE_CONFIG.businessName}! I'd like to place an order:`, ""];
@@ -541,6 +580,8 @@
       });
       lines.push("", `*Total: ₹${total}*`, "Please confirm availability & prep time!");
       const url = `https://wa.me/${CAFE_CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+
+      startButtonCooldown();
       window.open(url, "_blank");
     }
 
