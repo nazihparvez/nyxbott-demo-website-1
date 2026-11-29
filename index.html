@@ -9,69 +9,149 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background:
-        radial-gradient(circle at 10% 0%, rgba(245, 158, 11, 0.12), transparent 36%),
-        radial-gradient(circle at 90% 10%, rgba(194, 65, 12, 0.10), transparent 38%),
-        #faf7f2;
+      background-color: #faf7f2;
+      overflow-x: hidden;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Ambient floating warm orbs */
+    @keyframes orbDriftA {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(28px, 22px) scale(1.08); }
+    }
+    @keyframes orbDriftB {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(-24px, -18px) scale(1.06); }
+    }
+    .ambient-orb-a {
+      animation: orbDriftA 14s ease-in-out infinite;
+    }
+    .ambient-orb-b {
+      animation: orbDriftB 17s ease-in-out infinite;
+    }
+
+    /* Smooth view entry */
     @keyframes viewGlideIn {
       0% {
         opacity: 0;
-        transform: translateY(14px) scale(0.992);
+        transform: translateY(18px) scale(0.988);
+        filter: blur(4px);
       }
       100% {
         opacity: 1;
         transform: translateY(0) scale(1);
+        filter: blur(0);
       }
     }
-
     .view-enter {
-      animation: viewGlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: viewGlideIn 0.42s var(--ease-apple) forwards;
     }
 
-    @keyframes floatSoft {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
+    /* Scroll reveal elements */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      transition:
+        opacity 0.6s var(--ease-apple),
+        transform 0.65s var(--ease-apple);
+      transition-delay: var(--stagger, 0ms);
+      will-change: transform, opacity;
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
-    .float-badge {
-      animation: floatSoft 2.8s ease-in-out infinite;
+    /* Apple-like tactile card & sheen */
+    .card-apple {
+      position: relative;
+      transition:
+        transform 0.35s var(--ease-spring),
+        box-shadow 0.35s var(--ease-apple),
+        border-color 0.25s ease;
     }
-
-    .card-vibrant {
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.25s ease;
+    .card-apple:hover {
+      transform: translateY(-5px) scale(1.01);
+      box-shadow: 0 20px 36px -14px rgba(180, 83, 9, 0.24), 0 4px 12px -4px rgba(28, 25, 23, 0.08);
+      border-color: rgba(245, 158, 11, 0.85);
     }
-    .card-vibrant:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 30px -12px rgba(180, 83, 9, 0.22);
-      border-color: rgb(245, 158, 11);
+    .card-apple:active {
+      transform: translateY(-1px) scale(0.99);
     }
 
     .img-zoom {
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.65s var(--ease-apple);
     }
     .group:hover .img-zoom {
-      transform: scale(1.05);
+      transform: scale(1.07);
+    }
+
+    /* Spotlight glass sheen */
+    .spotlight-sheen {
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.14) 48%,
+        transparent 72%
+      );
+      transform: translateX(-120%);
+      transition: transform 0.85s var(--ease-apple);
+      pointer-events: none;
+    }
+    #spotlight-box:hover .spotlight-sheen {
+      transform: translateX(120%);
+    }
+
+    @keyframes popPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    .pop-anim {
+      animation: popPulse 0.32s var(--ease-spring);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-orb-a, .ambient-orb-b, .view-enter, .reveal-item, .spotlight-sheen, .pop-anim {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
     }
   </style>
 </head>
-<body class="text-stone-800 pb-28 selection:bg-amber-200 selection:text-stone-900">
+<body class="text-stone-800 pb-28 selection:bg-amber-200 selection:text-stone-900 relative">
+
+  <!-- Ambient Background Glow Orbs -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+    <div class="ambient-orb-a absolute -top-24 -left-24 w-96 h-96 rounded-full bg-amber-300/25 blur-3xl"></div>
+    <div class="ambient-orb-b absolute top-40 -right-24 w-[28rem] h-[28rem] rounded-full bg-orange-400/20 blur-3xl"></div>
+    <div class="ambient-orb-a absolute bottom-20 left-1/3 w-80 h-80 rounded-full bg-yellow-200/25 blur-3xl"></div>
+  </div>
+
+  <!-- Top Scroll Progress Beam -->
+  <div class="fixed top-0 inset-x-0 z-50 h-1 bg-transparent pointer-events-none">
+    <div id="scroll-progress" class="h-full w-0 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 transition-[width] duration-75"></div>
+  </div>
 
   <!-- 1. STICKY TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-amber-200/70 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 h-18 py-2.5 flex items-center justify-between gap-2">
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-amber-200/70 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
       <button type="button" onclick="switchTab('home')" class="flex items-center gap-2.5 text-left group flex-shrink-0">
-        <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-600 via-orange-600 to-amber-800 text-white font-extrabold flex items-center justify-center text-xl shadow-md group-hover:scale-105 group-hover:rotate-2 transition duration-200">R</span>
+        <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-600 to-amber-800 text-white font-extrabold flex items-center justify-center text-xl shadow-md group-hover:scale-105 group-hover:-rotate-3 transition duration-300">R</span>
         <div>
-          <span id="nav-biz-name" class="font-extrabold text-stone-900 text-base sm:text-lg block leading-none">Roast & Crumb</span>
+          <span id="nav-biz-name" class="font-extrabold text-stone-900 text-base sm:text-lg block leading-none tracking-tight">Roast & Crumb</span>
           <span class="text-[11px] text-orange-700 font-bold">Artisan Cafe & Bakery</span>
         </div>
       </button>
@@ -91,7 +171,7 @@
            class="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-100 to-orange-100 text-amber-950 border border-amber-300 px-3.5 py-2.5 rounded-xl hover:from-amber-200 hover:to-orange-200 active:scale-95 transition">
           ⭐ Leave a Review
         </a>
-        <button id="mobile-menu-btn" class="lg:hidden px-3 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-stone-800 font-bold text-sm flex items-center gap-1.5 active:scale-95 transition" aria-label="Toggle Menu">
+        <button id="mobile-menu-btn" class="lg:hidden px-3.5 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-stone-800 font-bold text-sm flex items-center gap-1.5 active:scale-95 transition" aria-label="Toggle Menu">
           <span>Pages</span>
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -101,7 +181,7 @@
     </div>
 
     <!-- Bigger Mobile / Tablet Dropdown Page Tabs -->
-    <div id="mobile-nav" class="hidden lg:hidden bg-white border-t border-amber-100 px-4 py-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-sm font-bold">
+    <div id="mobile-nav" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-amber-100 px-4 py-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-sm font-bold">
       <button type="button" data-tab="home" onclick="switchTab('home', true)" class="mobile-nav-tab text-left px-3.5 py-2.5 rounded-xl transition">🏠 Home</button>
       <button type="button" data-tab="menu" onclick="switchTab('menu', true)" class="mobile-nav-tab text-left px-3.5 py-2.5 rounded-xl transition">☕ Menu</button>
       <button type="button" data-tab="about" onclick="switchTab('about', true)" class="mobile-nav-tab text-left px-3.5 py-2.5 rounded-xl transition">✨ About Us</button>
@@ -114,30 +194,30 @@
   <!-- MAIN CONTENT -->
   <main class="min-h-[65vh]">
 
-    <!-- HOME VIEW: Includes Spotlight + Menu + About + Location all on the first page -->
+    <!-- HOME VIEW: Spotlight + Menu + About + Location -->
     <div id="view-home" class="page-view max-w-5xl mx-auto px-4 pt-6 pb-8 space-y-12">
 
-      <!-- Spotlight Deals Carousel -->
-      <section id="home-spotlight">
+      <section id="home-spotlight" class="reveal-item">
         <div class="flex items-center justify-between mb-3.5">
           <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-700 bg-orange-100/80 px-2.5 py-1 rounded-full float-badge">
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-800 bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-200/80 px-3 py-1 rounded-full">
               <span class="w-2 h-2 rounded-full bg-orange-600 animate-ping"></span>
               Featured Offers
             </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1.5">Today's Spotlight Deals</h1>
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-stone-900 mt-1.5 tracking-tight">Today's Spotlight Deals</h1>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" id="prev-slide" class="w-10 h-10 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center text-base font-bold hover:bg-amber-700 hover:text-white active:scale-95 transition" aria-label="Previous Deal">
+            <button type="button" id="prev-slide" class="w-10 h-10 rounded-full bg-white/90 border border-stone-200 shadow-sm flex items-center justify-center text-base font-bold hover:bg-amber-700 hover:text-white active:scale-90 transition" aria-label="Previous Deal">
               &#8592;
             </button>
-            <button type="button" id="next-slide" class="w-10 h-10 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center text-base font-bold hover:bg-amber-700 hover:text-white active:scale-95 transition" aria-label="Next Deal">
+            <button type="button" id="next-slide" class="w-10 h-10 rounded-full bg-white/90 border border-stone-200 shadow-sm flex items-center justify-center text-base font-bold hover:bg-amber-700 hover:text-white active:scale-90 transition" aria-label="Next Deal">
               &#8594;
             </button>
           </div>
         </div>
 
-        <div id="spotlight-box" class="relative overflow-hidden rounded-3xl shadow-xl bg-stone-950 text-white border border-amber-500/20 group">
+        <div id="spotlight-box" class="relative overflow-hidden rounded-3xl shadow-xl bg-stone-950 text-white border border-amber-400/25 group transition-transform duration-300 ease-out">
+          <div class="spotlight-sheen absolute inset-0 z-20"></div>
           <div id="spotlight-track" class="flex transition-transform duration-500 ease-out">
             <!-- Slides injected by JS -->
           </div>
@@ -145,18 +225,13 @@
         </div>
       </section>
 
-      <!-- Menu & WhatsApp Order Builder (on Home) -->
       <section id="home-menu-host"></section>
-
-      <!-- About Us (on Home) -->
       <section id="home-about-host"></section>
-
-      <!-- Location & Review (on Home) -->
       <section id="home-location-host"></section>
 
     </div>
 
-    <!-- DEDICATED SUB-VIEWS (When user clicks specific top nav tabs) -->
+    <!-- DEDICATED SUB-VIEWS -->
     <section id="view-menu" class="page-view hidden max-w-5xl mx-auto px-4 py-8">
       <div id="tab-menu-host"></div>
     </section>
@@ -166,18 +241,18 @@
     </section>
 
     <section id="view-updates" class="page-view hidden max-w-5xl mx-auto px-4 py-8">
-      <div class="mb-5">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-orange-700 bg-orange-100 px-2.5 py-1 rounded-full">Fresh From Our Counter</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1.5">Cafe Updates & Photo Feed</h2>
+      <div class="mb-5 reveal-item">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-orange-800 bg-orange-100 px-3 py-1 rounded-full">Fresh From Our Counter</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1.5 tracking-tight">Cafe Updates & Photo Feed</h2>
         <p class="text-sm text-stone-500">Daily bakes, new seasonal drinks & behind-the-scenes moments.</p>
       </div>
       <div id="feed-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
     </section>
 
     <section id="view-team" class="page-view hidden max-w-5xl mx-auto px-4 py-8">
-      <div class="mb-5">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">The People Behind Your Cup</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1.5">Meet the Team</h2>
+      <div class="mb-5 reveal-item">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900 bg-amber-100 px-3 py-1 rounded-full">The People Behind Your Cup</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1.5 tracking-tight">Meet the Team</h2>
       </div>
       <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
     </section>
@@ -188,15 +263,15 @@
 
   </main>
 
-  <!-- SHARED MODULE TEMPLATES (Moved dynamically into Home or active Tab) -->
+  <!-- SHARED MODULE TEMPLATES -->
   <div id="shared-templates" class="hidden">
 
     <!-- Menu Module -->
-    <div id="module-menu">
+    <div id="module-menu" class="reveal-item">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
         <div>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">Order Direct · Zero Commission</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1.5">Our Menu</h2>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900 bg-amber-100 px-3 py-1 rounded-full">Order Direct · Zero Commission</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1.5 tracking-tight">Our Menu</h2>
           <p class="text-sm text-stone-500">Use <strong>+</strong> and <strong>-</strong> on any item to build your WhatsApp order smoothly.</p>
         </div>
         <div id="category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
@@ -205,30 +280,30 @@
     </div>
 
     <!-- About Module -->
-    <div id="module-about">
-      <div class="bg-gradient-to-br from-white via-amber-50/40 to-orange-50/40 rounded-3xl border border-amber-200/80 p-6 sm:p-8 shadow-sm">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-orange-700 bg-orange-100 px-2.5 py-1 rounded-full">Our Story</span>
-        <h2 id="about-title" class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-2 mb-3">Small-Batch Coffee & Freshly Baked Every Morning</h2>
+    <div id="module-about" class="reveal-item">
+      <div class="bg-gradient-to-br from-white/95 via-amber-50/60 to-orange-50/50 backdrop-blur rounded-3xl border border-amber-200/80 p-6 sm:p-8 shadow-sm">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-orange-800 bg-orange-100 px-3 py-1 rounded-full">Our Story</span>
+        <h2 id="about-title" class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-2 mb-3 tracking-tight">Small-Batch Coffee & Freshly Baked Every Morning</h2>
         <p id="about-text" class="text-stone-600 text-sm sm:text-base leading-relaxed mb-6">
           Started in 2022, Roast & Crumb was built as a cozy neighborhood hangout for students, remote workers, and coffee lovers. We roast 100% single-origin Chikmagalur beans in small batches and bake our croissants, sourdough pizzas, and brownies fresh every single morning.
         </p>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div class="bg-white border border-amber-200/70 rounded-2xl p-3.5 card-vibrant">
+          <div class="bg-white/90 border border-amber-200/70 rounded-2xl p-3.5 card-apple reveal-item" style="--stagger: 0ms">
             <div class="text-2xl mb-1">☕</div>
             <div class="font-bold text-xs sm:text-sm text-stone-900">Freshly Roasted</div>
             <div class="text-[11px] text-stone-500">Chikmagalur Beans</div>
           </div>
-          <div class="bg-white border border-amber-200/70 rounded-2xl p-3.5 card-vibrant">
+          <div class="bg-white/90 border border-amber-200/70 rounded-2xl p-3.5 card-apple reveal-item" style="--stagger: 80ms">
             <div class="text-2xl mb-1">🥐</div>
             <div class="font-bold text-xs sm:text-sm text-stone-900">Baked Daily</div>
             <div class="text-[11px] text-stone-500">Zero Preservatives</div>
           </div>
-          <div class="bg-white border border-amber-200/70 rounded-2xl p-3.5 card-vibrant">
+          <div class="bg-white/90 border border-amber-200/70 rounded-2xl p-3.5 card-apple reveal-item" style="--stagger: 160ms">
             <div class="text-2xl mb-1">📶</div>
             <div class="font-bold text-xs sm:text-sm text-stone-900">Free Fast Wi-Fi</div>
             <div class="text-[11px] text-stone-500">Work & Study Friendly</div>
           </div>
-          <div class="bg-white border border-amber-200/70 rounded-2xl p-3.5 card-vibrant">
+          <div class="bg-white/90 border border-amber-200/70 rounded-2xl p-3.5 card-apple reveal-item" style="--stagger: 240ms">
             <div class="text-2xl mb-1">🌿</div>
             <div class="font-bold text-xs sm:text-sm text-stone-900">100% Eggless</div>
             <div class="text-[11px] text-stone-500">Veg Options Available</div>
@@ -237,13 +312,13 @@
       </div>
     </div>
 
-    <!-- Location & Review Module (No star rating number) -->
-    <div id="module-location">
+    <!-- Location & Review Module -->
+    <div id="module-location" class="reveal-item">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white rounded-3xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between card-vibrant">
+        <div class="bg-white/95 backdrop-blur rounded-3xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between card-apple">
           <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">Visit Us</span>
-            <h2 class="text-2xl font-extrabold text-stone-900 mt-2 mb-4">Timings & Location</h2>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900 bg-amber-100 px-3 py-1 rounded-full">Visit Us</span>
+            <h2 class="text-2xl font-extrabold text-stone-900 mt-2 mb-4 tracking-tight">Timings & Location</h2>
 
             <div class="space-y-3 text-sm text-stone-700 mb-6">
               <p><strong>📍 Address:</strong> <span id="biz-address">Shop 4, Green Park Main Road, Near City College</span></p>
@@ -256,13 +331,13 @@
             <div class="font-extrabold text-stone-900 text-sm mb-1">Loved your visit?</div>
             <p class="text-xs text-stone-600 mb-3">Your review helps our small local cafe reach more coffee lovers!</p>
             <a id="main-review-btn" href="https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review" target="_blank" rel="noopener noreferrer"
-               class="block w-full text-center bg-gradient-to-r from-stone-900 to-stone-800 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-sm py-3 rounded-xl transition">
+               class="block w-full text-center bg-gradient-to-r from-stone-900 to-stone-800 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm py-3 rounded-xl active:scale-95 transition">
               ⭐ Leave a Google Review
             </a>
           </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm min-h-[280px] card-vibrant">
+        <div class="bg-white/95 backdrop-blur rounded-3xl border border-stone-200 overflow-hidden shadow-sm min-h-[280px] card-apple">
           <iframe
             id="map-iframe"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.001696423075!2d77.5945627!3d12.9715987!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae1670c9b44e6d%3A0xf8dfc3e8517e4fe0!2sBengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1700000000000"
@@ -277,8 +352,8 @@
 
   </div>
 
-  <!-- FOOTER (Kept for Demo Site) -->
-  <footer class="bg-stone-950 text-stone-300 mt-10 border-t border-amber-900/40">
+  <!-- FOOTER -->
+  <footer class="bg-stone-950 text-stone-300 mt-10 border-t border-amber-900/40 reveal-item">
     <div class="max-w-5xl mx-auto px-4 py-10">
       <div class="flex flex-col sm:flex-row justify-between gap-6 pb-8 border-b border-stone-800/90">
         <div class="max-w-md">
@@ -316,11 +391,11 @@
   </footer>
 
   <!-- STICKY BOTTOM WHATSAPP ORDER BAR -->
-  <div id="order-bar" class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-amber-200 shadow-2xl px-4 py-3 transform translate-y-full transition-transform duration-300 ease-out">
+  <div id="order-bar" class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-xl border-t border-amber-200 shadow-2xl px-4 py-3 transform translate-y-full transition-transform duration-300 ease-out">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
       <div>
-        <div class="text-xs text-stone-500 font-semibold"><span id="cart-count">0</span> items selected</div>
-        <div class="text-base sm:text-lg font-extrabold text-stone-900">Total: ₹<span id="cart-total">0</span></div>
+        <div class="text-xs text-stone-500 font-semibold"><span id="cart-count" class="inline-block font-extrabold text-stone-700">0</span> items selected</div>
+        <div class="text-base sm:text-lg font-extrabold text-stone-900">Total: ₹<span id="cart-total" class="inline-block">0</span></div>
       </div>
       <div class="flex items-center gap-2">
         <button type="button" id="clear-cart-btn" class="text-xs font-bold text-stone-500 hover:text-red-600 px-2.5 py-2 rounded-lg transition">Clear</button>
@@ -333,7 +408,7 @@
   </div>
 
   <!-- FLOATING OWNER DEMO BUTTON -->
-  <button type="button" id="owner-demo-btn" class="fixed bottom-20 right-4 z-40 bg-gradient-to-r from-stone-900 to-amber-950 text-white text-xs font-bold px-4 py-3 rounded-full shadow-lg border border-amber-500/30 hover:from-amber-700 hover:to-orange-700 active:scale-95 transition">
+  <button type="button" id="owner-demo-btn" class="fixed bottom-20 right-4 z-40 bg-gradient-to-r from-stone-900 to-amber-950 text-white text-xs font-bold px-4 py-3 rounded-full shadow-lg border border-amber-400/35 hover:from-amber-600 hover:to-orange-600 active:scale-95 transition">
     🛠️ Owner Sheet Demo
   </button>
 
@@ -493,7 +568,76 @@
     }
 
     // =========================================================================
-    // 4. STATE, LAYOUT MOUNTING & RENDER FUNCTIONS
+    // 4. MOTION ENGINE (Scroll Reveal + Progress Beam + Spotlight Tilt)
+    // =========================================================================
+    let revealObserver = null;
+
+    function setupScrollReveal() {
+      const targets = document.querySelectorAll(".reveal-item");
+      if (!("IntersectionObserver" in window)) {
+        targets.forEach(el => el.classList.add("is-visible"));
+        return;
+      }
+
+      if (revealObserver) revealObserver.disconnect();
+      revealObserver = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      );
+
+      targets.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.96) {
+          el.classList.add("is-visible");
+        } else {
+          revealObserver.observe(el);
+        }
+      });
+    }
+
+    function updateScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      bar.style.width = `${pct}%`;
+    }
+
+    function setupSpotlightTilt() {
+      const box = document.getElementById("spotlight-box");
+      if (!box || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      box.addEventListener("mousemove", e => {
+        if (window.innerWidth < 768) return;
+        const rect = box.getBoundingClientRect();
+        const xNorm = (e.clientX - rect.left) / rect.width - 0.5;
+        const yNorm = (e.clientY - rect.top) / rect.height - 0.5;
+        const rotateY = xNorm * 4.5;
+        const rotateX = -yNorm * 4.5;
+        box.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.008)`;
+      });
+
+      box.addEventListener("mouseleave", () => {
+        box.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)";
+      });
+    }
+
+    function triggerPop(el) {
+      if (!el) return;
+      el.classList.remove("pop-anim");
+      void el.offsetWidth;
+      el.classList.add("pop-anim");
+    }
+
+    // =========================================================================
+    // 5. STATE, LAYOUT MOUNTING & RENDER FUNCTIONS
     // =========================================================================
     const validTabs = ["home", "menu", "about", "updates", "team", "location"];
     let activeTab = "home";
@@ -560,6 +704,10 @@
       }
 
       window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => {
+        setupScrollReveal();
+        updateScrollProgress();
+      }, 60);
     }
 
     function renderSpotlight() {
@@ -636,8 +784,8 @@
       `).join("");
 
       const filtered = activeCategory === "All" ? menuData : menuData.filter(i => i.category === activeCategory);
-      document.getElementById("menu-grid").innerHTML = filtered.map(item => `
-        <div class="bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between gap-4 shadow-sm card-vibrant">
+      document.getElementById("menu-grid").innerHTML = filtered.map((item, idx) => `
+        <div class="bg-white/95 backdrop-blur rounded-2xl border border-stone-200 p-4 flex items-center justify-between gap-4 shadow-sm card-apple reveal-item" style="--stagger: ${Math.min(idx * 55, 280)}ms">
           <div>
             <div class="flex items-center gap-2 mb-1 flex-wrap">
               <span class="font-extrabold text-stone-900 text-base">${item.name}</span>
@@ -652,6 +800,8 @@
           </div>
         </div>
       `).join("");
+
+      setupScrollReveal();
     }
 
     function setCategory(cat) {
@@ -671,7 +821,7 @@
         cart[key] = nextQty;
       }
       renderMenu();
-      updateOrderBar();
+      updateOrderBar(true);
     }
 
     function syncOrderButtonState() {
@@ -712,7 +862,7 @@
       }, 1000);
     }
 
-    function updateOrderBar() {
+    function updateOrderBar(animatePop = false) {
       const entries = Object.entries(cart);
       const bar = document.getElementById("order-bar");
       if (!entries.length) {
@@ -738,8 +888,15 @@
         return;
       }
 
-      document.getElementById("cart-count").textContent = totalItems;
-      document.getElementById("cart-total").textContent = totalPrice;
+      const countEl = document.getElementById("cart-count");
+      const totalEl = document.getElementById("cart-total");
+      countEl.textContent = totalItems;
+      totalEl.textContent = totalPrice;
+      if (animatePop) {
+        triggerPop(countEl);
+        triggerPop(totalEl);
+      }
+
       syncOrderButtonState();
       bar.classList.remove("translate-y-full");
     }
@@ -775,8 +932,8 @@
     }
 
     function renderFeed() {
-      document.getElementById("feed-grid").innerHTML = feedData.map(post => `
-        <article class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm card-vibrant flex flex-col group">
+      document.getElementById("feed-grid").innerHTML = feedData.map((post, idx) => `
+        <article class="bg-white/95 backdrop-blur rounded-2xl border border-stone-200 overflow-hidden shadow-sm card-apple reveal-item flex flex-col group" style="--stagger: ${idx * 80}ms">
           <div class="overflow-hidden">
             <img src="${post.image_url}" alt="Cafe update" class="img-zoom w-full h-48 object-cover" />
           </div>
@@ -791,12 +948,14 @@
           </div>
         </article>
       `).join("");
+
+      setupScrollReveal();
     }
 
     function renderTeam() {
-      document.getElementById("team-grid").innerHTML = CAFE_CONFIG.team.map(member => `
-        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm card-vibrant text-center group">
-          <img src="${member.photo}" alt="${member.name}" class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-amber-500 group-hover:scale-105 transition" />
+      document.getElementById("team-grid").innerHTML = CAFE_CONFIG.team.map((member, idx) => `
+        <div class="bg-white/95 backdrop-blur rounded-2xl border border-stone-200 p-5 shadow-sm card-apple reveal-item text-center group" style="--stagger: ${idx * 80}ms">
+          <img src="${member.photo}" alt="${member.name}" class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-amber-500 group-hover:scale-105 transition duration-300" />
           <h3 class="font-extrabold text-stone-900 text-base">${member.name}</h3>
           <div class="text-xs font-bold text-amber-800 mb-2">${member.role}</div>
           <p class="text-xs text-stone-500 mb-3">${member.bio}</p>
@@ -806,6 +965,8 @@
           </a>
         </div>
       `).join("");
+
+      setupScrollReveal();
     }
 
     function startAutoSlide() {
@@ -823,7 +984,7 @@
     }
 
     // =========================================================================
-    // 5. INITIALIZE APP
+    // 6. INITIALIZE APP
     // =========================================================================
     async function init() {
       document.getElementById("top-review-btn").href = CAFE_CONFIG.googleReviewUrl;
@@ -847,7 +1008,12 @@
       renderMenu();
       renderFeed();
       renderTeam();
+      setupSpotlightTilt();
+      setupScrollReveal();
       startAutoSlide();
+      updateScrollProgress();
+
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
 
       const spotlightBox = document.getElementById("spotlight-box");
       spotlightBox.addEventListener("mouseenter", () => {
@@ -861,7 +1027,7 @@
       document.getElementById("clear-cart-btn").onclick = () => {
         Object.keys(cart).forEach(k => delete cart[k]);
         renderMenu();
-        updateOrderBar();
+        updateOrderBar(false);
       };
       document.getElementById("mobile-menu-btn").onclick = () => {
         document.getElementById("mobile-nav").classList.toggle("hidden");
