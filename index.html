@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,29 +12,60 @@
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .view-enter {
+      animation: viewFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .card-lift {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -10px rgba(28, 25, 23, 0.16);
+      border-color: rgb(217, 119, 6);
+    }
+
+    .img-zoom {
+      transition: transform 0.45s ease;
+    }
+    .group:hover .img-zoom {
+      transform: scale(1.04);
+    }
   </style>
 </head>
 <body class="bg-stone-50 text-stone-800 pb-28">
 
-  <!-- 1. STICKY TOP NAVIGATION BAR -->
+  <!-- 1. STICKY TOP NAVIGATION BAR (YouTube-style Page Tabs) -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-2">
-        <span class="w-9 h-9 rounded-xl bg-amber-700 text-white font-extrabold flex items-center justify-center text-lg">R</span>
+      <button type="button" onclick="switchTab('home')" class="flex items-center gap-2 text-left group">
+        <span class="w-9 h-9 rounded-xl bg-amber-700 text-white font-extrabold flex items-center justify-center text-lg shadow-sm group-hover:scale-105 transition">R</span>
         <div>
           <span id="nav-biz-name" class="font-extrabold text-stone-900 text-base sm:text-lg block leading-none">Roast & Crumb</span>
           <span class="text-[11px] text-amber-700 font-semibold">Artisan Cafe & Bakery</span>
         </div>
-      </a>
+      </button>
 
-      <!-- Desktop Links -->
-      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-600">
-        <a href="#deals" class="hover:text-amber-700 transition">Deals</a>
-        <a href="#menu" class="hover:text-amber-700 transition">Menu</a>
-        <a href="#about" class="hover:text-amber-700 transition">About</a>
-        <a href="#updates" class="hover:text-amber-700 transition">Cafe Updates</a>
-        <a href="#team" class="hover:text-amber-700 transition">Team</a>
-        <a href="#location" class="hover:text-amber-700 transition">Location</a>
+      <!-- Desktop Page Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80 text-xs font-bold">
+        <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-tab px-3 py-1.5 rounded-lg transition">Home</button>
+        <button type="button" data-tab="menu" onclick="switchTab('menu')" class="nav-tab px-3 py-1.5 rounded-lg transition">Menu</button>
+        <button type="button" data-tab="about" onclick="switchTab('about')" class="nav-tab px-3 py-1.5 rounded-lg transition">About</button>
+        <button type="button" data-tab="updates" onclick="switchTab('updates')" class="nav-tab px-3 py-1.5 rounded-lg transition">Updates</button>
+        <button type="button" data-tab="team" onclick="switchTab('team')" class="nav-tab px-3 py-1.5 rounded-lg transition">Team</button>
+        <button type="button" data-tab="location" onclick="switchTab('location')" class="nav-tab px-3 py-1.5 rounded-lg transition">Location</button>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -42,7 +73,7 @@
            class="hidden sm:inline-flex items-center gap-1 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-2 rounded-lg hover:bg-amber-100 transition">
           ⭐ 4.9 · Leave Review
         </a>
-        <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg border border-stone-200 text-stone-700" aria-label="Menu">
+        <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg border border-stone-200 text-stone-700 active:scale-95 transition" aria-label="Menu">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
@@ -50,163 +81,182 @@
       </div>
     </div>
 
-    <!-- Mobile Dropdown Nav -->
-    <div id="mobile-nav" class="hidden md:hidden bg-white border-b border-stone-200 px-4 py-3 space-y-2 text-sm font-semibold">
-      <a href="#deals" class="block py-1.5 text-stone-700">🔥 Spotlight Deals</a>
-      <a href="#menu" class="block py-1.5 text-stone-700">☕ Full Menu & Order</a>
-      <a href="#about" class="block py-1.5 text-stone-700">✨ About Us</a>
-      <a href="#updates" class="block py-1.5 text-stone-700">📸 Cafe Photo Feed</a>
-      <a href="#team" class="block py-1.5 text-stone-700">👋 Meet the Team</a>
-      <a href="#location" class="block py-1.5 text-stone-700">📍 Timings, Reviews & Map</a>
+    <!-- Mobile Dropdown Page Tabs -->
+    <div id="mobile-nav" class="hidden md:hidden bg-white border-b border-stone-200 px-4 py-3 grid grid-cols-2 gap-2 text-xs font-bold">
+      <button type="button" data-tab="home" onclick="switchTab('home', true)" class="mobile-nav-tab text-left px-3 py-2 rounded-lg transition">🏠 Home & Deals</button>
+      <button type="button" data-tab="menu" onclick="switchTab('menu', true)" class="mobile-nav-tab text-left px-3 py-2 rounded-lg transition">☕ Menu & Order</button>
+      <button type="button" data-tab="about" onclick="switchTab('about', true)" class="mobile-nav-tab text-left px-3 py-2 rounded-lg transition">✨ About Us</button>
+      <button type="button" data-tab="updates" onclick="switchTab('updates', true)" class="mobile-nav-tab text-left px-3 py-2 rounded-lg transition">📸 Cafe Updates</button>
+      <button type="button" data-tab="team" onclick="switchTab('team', true)" class="mobile-nav-tab text-left px-3 py-2 rounded-lg transition">👋 Meet the Team</button>
+      <button type="button" data-tab="location" onclick="switchTab('location', true)" class="mobile-nav-tab text-left px-3 py-2 rounded-lg transition">📍 Timings & Map</button>
     </div>
   </header>
 
-  <!-- 2. SPOTLIGHT DEALS CAROUSEL (Movie-style Arrows + Owner Sheet Sync) -->
-  <section id="deals" class="max-w-5xl mx-auto px-4 pt-6 pb-8">
-    <div class="flex items-center justify-between mb-3">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Featured Offers</span>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-stone-900">Today's Spotlight Deals</h1>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="prev-slide" class="w-9 h-9 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center hover:bg-amber-700 hover:text-white transition" aria-label="Previous Deal">
-          &#8592;
-        </button>
-        <button id="next-slide" class="w-9 h-9 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center hover:bg-amber-700 hover:text-white transition" aria-label="Next Deal">
-          &#8594;
-        </button>
-      </div>
-    </div>
+  <!-- MAIN TABBED CONTENT AREA -->
+  <main class="min-h-[65vh]">
 
-    <div class="relative overflow-hidden rounded-2xl shadow-lg bg-stone-900 text-white">
-      <div id="spotlight-track" class="flex transition-transform duration-500 ease-out">
-        <!-- Slides injected by JS -->
-      </div>
-      <!-- Dots -->
-      <div id="spotlight-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5"></div>
-    </div>
-  </section>
-
-  <!-- 3. MENU & AUTO-TYPED WHATSAPP ORDER BUILDER -->
-  <section id="menu" class="max-w-5xl mx-auto px-4 py-8">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Order Direct · Zero Commission</span>
-        <h2 class="text-2xl font-extrabold text-stone-900">Our Menu</h2>
-        <p class="text-sm text-stone-500">Tap <strong>+ Add</strong> on items to send your order straight to our WhatsApp.</p>
-      </div>
-      <!-- Category Pills -->
-      <div id="category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-    </div>
-
-    <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <!-- Menu cards injected by JS -->
-    </div>
-  </section>
-
-  <!-- 4. ABOUT US SECTION -->
-  <section id="about" class="max-w-5xl mx-auto px-4 py-8">
-    <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
-      <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Our Story</span>
-      <h2 id="about-title" class="text-2xl font-extrabold text-stone-900 mt-1 mb-3">Small-Batch Coffee & Freshly Baked Every Morning</h2>
-      <p id="about-text" class="text-stone-600 text-sm sm:text-base leading-relaxed mb-6">
-        Started in 2022, Roast & Crumb was built as a cozy neighborhood hangout for students, remote workers, and coffee lovers. We roast 100% single-origin Chikmagalur beans in small batches and bake our croissants, sourdough pizzas, and brownies fresh every single morning.
-      </p>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
-          <div class="text-xl mb-1">☕</div>
-          <div class="font-bold text-xs sm:text-sm text-stone-900">Freshly Roasted</div>
-          <div class="text-[11px] text-stone-500">Chikmagalur Beans</div>
-        </div>
-        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
-          <div class="text-xl mb-1">🥐</div>
-          <div class="font-bold text-xs sm:text-sm text-stone-900">Baked Daily</div>
-          <div class="text-[11px] text-stone-500">Zero Preservatives</div>
-        </div>
-        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
-          <div class="text-xl mb-1">📶</div>
-          <div class="font-bold text-xs sm:text-sm text-stone-900">Free Fast Wi-Fi</div>
-          <div class="text-[11px] text-stone-500">Work & Study Friendly</div>
-        </div>
-        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
-          <div class="text-xl mb-1">🌿</div>
-          <div class="font-bold text-xs sm:text-sm text-stone-900">100% Eggless</div>
-          <div class="text-[11px] text-stone-500">Veg Options Available</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. OWNER'S MINI-BLOG / PHOTO UPDATES FEED -->
-  <section id="updates" class="max-w-5xl mx-auto px-4 py-8">
-    <div class="mb-5">
-      <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Fresh From Our Counter</span>
-      <h2 class="text-2xl font-extrabold text-stone-900">Cafe Updates & Photo Feed</h2>
-      <p class="text-sm text-stone-500">Daily bakes, new seasonal drinks & behind-the-scenes moments.</p>
-    </div>
-
-    <div id="feed-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <!-- Feed posts injected by JS -->
-    </div>
-  </section>
-
-  <!-- 6. MEET THE TEAM (With Instagram Handles) -->
-  <section id="team" class="max-w-5xl mx-auto px-4 py-8">
-    <div class="mb-5">
-      <span class="text-xs font-bold uppercase tracking-wider text-amber-700">The People Behind Your Cup</span>
-      <h2 class="text-2xl font-extrabold text-stone-900">Meet the Team</h2>
-    </div>
-
-    <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <!-- Team cards injected by JS -->
-    </div>
-  </section>
-
-  <!-- 7. REVIEWS, TIMINGS & GOOGLE MAPS LOCATION -->
-  <section id="location" class="max-w-5xl mx-auto px-4 py-8">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Info & Google Review Card -->
-      <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+    <!-- TAB 1: HOME (Spotlight Deals + Quick Picks Preview) -->
+    <section id="view-home" class="page-view max-w-5xl mx-auto px-4 pt-6 pb-8">
+      <div class="flex items-center justify-between mb-3">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Visit Us</span>
-          <h2 class="text-2xl font-extrabold text-stone-900 mt-1 mb-4">Timings & Location</h2>
-
-          <div class="space-y-3 text-sm text-stone-700 mb-6">
-            <p><strong>📍 Address:</strong> <span id="biz-address">Shop 4, Green Park Main Road, Near City College</span></p>
-            <p><strong>⏰ Opening Hours:</strong> <span id="biz-hours">Mon – Sun: 8:30 AM – 10:30 PM</span></p>
-            <p><strong>📞 Phone / WhatsApp:</strong> <a id="biz-phone-link" href="tel:+919876543210" class="text-amber-700 font-bold underline">+91 98765 43210</a></p>
-          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700">
+            <span class="w-2 h-2 rounded-full bg-amber-600 animate-ping"></span>
+            Featured Offers
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-stone-900">Today's Spotlight Deals</h1>
         </div>
-
-        <!-- Google Review Highlight Box -->
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
-          <div class="flex items-center justify-between mb-1">
-            <span class="font-extrabold text-stone-900 text-sm">Loved your visit?</span>
-            <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full border border-amber-200">⭐ 4.9 / 5 on Google</span>
-          </div>
-          <p class="text-xs text-stone-600 mb-3">Your review helps our small local cafe reach more coffee lovers!</p>
-          <a id="main-review-btn" href="https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review" target="_blank"
-             class="block w-full text-center bg-stone-900 hover:bg-stone-800 text-white font-bold text-sm py-2.5 rounded-xl transition">
-            ⭐ Leave a Google Review
-          </a>
+        <div class="flex items-center gap-2">
+          <button id="prev-slide" class="w-9 h-9 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center hover:bg-amber-700 hover:text-white active:scale-95 transition" aria-label="Previous Deal">
+            &#8592;
+          </button>
+          <button id="next-slide" class="w-9 h-9 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center hover:bg-amber-700 hover:text-white active:scale-95 transition" aria-label="Next Deal">
+            &#8594;
+          </button>
         </div>
       </div>
 
-      <!-- Google Map Embed -->
-      <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm min-h-[280px]">
-        <iframe
-          id="map-iframe"
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.001696423075!2d77.5945627!3d12.9715987!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae1670c9b44e6d%3A0xf8dfc3e8517e4fe0!2sBengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1700000000000"
-          class="w-full h-full min-h-[300px] border-0"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade">
-        </iframe>
+      <div id="spotlight-box" class="relative overflow-hidden rounded-2xl shadow-lg bg-stone-900 text-white group">
+        <div id="spotlight-track" class="flex transition-transform duration-500 ease-out">
+          <!-- Slides injected by JS -->
+        </div>
+        <div id="spotlight-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20"></div>
       </div>
-    </div>
-  </section>
 
-  <!-- 8. PROFESSIONAL CONCLUSION / FOOTER -->
+      <!-- Quick Bestsellers Strip on Home -->
+      <div class="mt-8">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Crowd Favorites</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-stone-900">Quick Bestsellers</h2>
+          </div>
+          <button type="button" onclick="switchTab('menu')" class="text-xs sm:text-sm font-bold text-amber-700 hover:underline">
+            View Full Menu &#8594;
+          </button>
+        </div>
+        <div id="home-bestsellers" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MENU & AUTO-TYPED WHATSAPP ORDER BUILDER -->
+    <section id="view-menu" class="page-view hidden max-w-5xl mx-auto px-4 py-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Order Direct · Zero Commission</span>
+          <h2 class="text-2xl font-extrabold text-stone-900">Our Menu</h2>
+          <p class="text-sm text-stone-500">Tap <strong>+ Add</strong> on items to send your order straight to our WhatsApp.</p>
+        </div>
+        <div id="category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Menu cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: ABOUT US -->
+    <section id="view-about" class="page-view hidden max-w-5xl mx-auto px-4 py-8">
+      <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Our Story</span>
+        <h2 id="about-title" class="text-2xl font-extrabold text-stone-900 mt-1 mb-3">Small-Batch Coffee & Freshly Baked Every Morning</h2>
+        <p id="about-text" class="text-stone-600 text-sm sm:text-base leading-relaxed mb-6">
+          Started in 2022, Roast & Crumb was built as a cozy neighborhood hangout for students, remote workers, and coffee lovers. We roast 100% single-origin Chikmagalur beans in small batches and bake our croissants, sourdough pizzas, and brownies fresh every single morning.
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3 card-lift">
+            <div class="text-xl mb-1">☕</div>
+            <div class="font-bold text-xs sm:text-sm text-stone-900">Freshly Roasted</div>
+            <div class="text-[11px] text-stone-500">Chikmagalur Beans</div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3 card-lift">
+            <div class="text-xl mb-1">🥐</div>
+            <div class="font-bold text-xs sm:text-sm text-stone-900">Baked Daily</div>
+            <div class="text-[11px] text-stone-500">Zero Preservatives</div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3 card-lift">
+            <div class="text-xl mb-1">📶</div>
+            <div class="font-bold text-xs sm:text-sm text-stone-900">Free Fast Wi-Fi</div>
+            <div class="text-[11px] text-stone-500">Work & Study Friendly</div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3 card-lift">
+            <div class="text-xl mb-1">🌿</div>
+            <div class="font-bold text-xs sm:text-sm text-stone-900">100% Eggless</div>
+            <div class="text-[11px] text-stone-500">Veg Options Available</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OWNER'S MINI-BLOG / PHOTO UPDATES FEED -->
+    <section id="view-updates" class="page-view hidden max-w-5xl mx-auto px-4 py-8">
+      <div class="mb-5">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Fresh From Our Counter</span>
+        <h2 class="text-2xl font-extrabold text-stone-900">Cafe Updates & Photo Feed</h2>
+        <p class="text-sm text-stone-500">Daily bakes, new seasonal drinks & behind-the-scenes moments.</p>
+      </div>
+
+      <div id="feed-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Feed posts injected by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 5: MEET THE TEAM -->
+    <section id="view-team" class="page-view hidden max-w-5xl mx-auto px-4 py-8">
+      <div class="mb-5">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">The People Behind Your Cup</span>
+        <h2 class="text-2xl font-extrabold text-stone-900">Meet the Team</h2>
+      </div>
+
+      <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Team cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 6: REVIEWS, TIMINGS & GOOGLE MAPS LOCATION -->
+    <section id="view-location" class="page-view hidden max-w-5xl mx-auto px-4 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Visit Us</span>
+            <h2 class="text-2xl font-extrabold text-stone-900 mt-1 mb-4">Timings & Location</h2>
+
+            <div class="space-y-3 text-sm text-stone-700 mb-6">
+              <p><strong>📍 Address:</strong> <span id="biz-address">Shop 4, Green Park Main Road, Near City College</span></p>
+              <p><strong>⏰ Opening Hours:</strong> <span id="biz-hours">Mon – Sun: 8:30 AM – 10:30 PM</span></p>
+              <p><strong>📞 Phone / WhatsApp:</strong> <a id="biz-phone-link" href="tel:+919876543210" class="text-amber-700 font-bold underline">+91 98765 43210</a></p>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-stone-900 text-sm">Loved your visit?</span>
+              <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full border border-amber-200">⭐ 4.9 / 5 on Google</span>
+            </div>
+            <p class="text-xs text-stone-600 mb-3">Your review helps our small local cafe reach more coffee lovers!</p>
+            <a id="main-review-btn" href="https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review" target="_blank"
+               class="block w-full text-center bg-stone-900 hover:bg-stone-800 text-white font-bold text-sm py-2.5 rounded-xl transition">
+              ⭐ Leave a Google Review
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm min-h-[280px]">
+          <iframe
+            id="map-iframe"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.001696423075!2d77.5945627!3d12.9715987!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae1670c9b44e6d%3A0xf8dfc3e8517e4fe0!2sBengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1700000000000"
+            class="w-full h-full min-h-[300px] border-0"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 8. FOOTER -->
   <footer class="bg-stone-900 text-stone-300 mt-8">
     <div class="max-w-5xl mx-auto px-4 py-10">
       <div class="flex flex-col sm:flex-row justify-between gap-6 pb-8 border-b border-stone-800">
@@ -222,17 +272,17 @@
 
         <div class="flex gap-8 text-xs sm:text-sm">
           <div class="space-y-2">
-            <div class="font-bold text-white uppercase tracking-wider text-xs">Quick Links</div>
-            <a href="#deals" class="block hover:text-amber-400">Spotlight Deals</a>
-            <a href="#menu" class="block hover:text-amber-400">Order Menu</a>
-            <a href="#updates" class="block hover:text-amber-400">Cafe Updates</a>
-            <a href="#team" class="block hover:text-amber-400">Our Team</a>
+            <div class="font-bold text-white uppercase tracking-wider text-xs">Pages</div>
+            <button type="button" onclick="switchTab('home')" class="block hover:text-amber-400">Home & Deals</button>
+            <button type="button" onclick="switchTab('menu')" class="block hover:text-amber-400">Order Menu</button>
+            <button type="button" onclick="switchTab('updates')" class="block hover:text-amber-400">Cafe Updates</button>
+            <button type="button" onclick="switchTab('team')" class="block hover:text-amber-400">Our Team</button>
           </div>
           <div class="space-y-2">
             <div class="font-bold text-white uppercase tracking-wider text-xs">Connect</div>
             <a id="footer-wa-link" href="https://wa.me/919876543210" target="_blank" class="block hover:text-amber-400">WhatsApp Chat</a>
             <a id="footer-review-link" href="https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review" target="_blank" class="block hover:text-amber-400">Google Reviews</a>
-            <a href="#location" class="block hover:text-amber-400">Find Us on Map</a>
+            <button type="button" onclick="switchTab('location')" class="block hover:text-amber-400">Find Us on Map</button>
           </div>
         </div>
       </div>
@@ -244,7 +294,7 @@
     </div>
   </footer>
 
-  <!-- STICKY BOTTOM WHATSAPP ORDER BAR (Appears when items are added) -->
+  <!-- STICKY BOTTOM WHATSAPP ORDER BAR -->
   <div id="order-bar" class="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-stone-200 shadow-2xl px-4 py-3 transform translate-y-full transition-transform duration-300">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
       <div>
@@ -253,7 +303,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button id="clear-cart-btn" class="text-xs font-bold text-stone-500 hover:text-red-600 px-2 py-2">Clear</button>
-        <button id="whatsapp-order-btn" class="bg-green-600 hover:bg-green-700 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md flex items-center gap-2 transition">
+        <button id="whatsapp-order-btn" class="bg-green-600 hover:bg-green-700 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md flex items-center gap-2 active:scale-95 transition">
           <span id="whatsapp-btn-label">Send Order on WhatsApp</span>
           <span id="whatsapp-btn-arrow">&#8594;</span>
         </button>
@@ -261,20 +311,20 @@
     </div>
   </div>
 
-  <!-- FLOATING OWNER DEMO BUTTON (To show clients how easy sheet updates are!) -->
-  <button id="owner-demo-btn" class="fixed bottom-20 right-4 z-40 bg-stone-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-full shadow-lg border border-stone-700 hover:bg-amber-700 transition">
+  <!-- FLOATING OWNER DEMO BUTTON -->
+  <button id="owner-demo-btn" class="fixed bottom-20 right-4 z-40 bg-stone-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-full shadow-lg border border-stone-700 hover:bg-amber-700 active:scale-95 transition">
     🛠️ Owner Sheet Demo
   </button>
 
   <!-- OWNER DEMO MODAL -->
   <div id="owner-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl view-enter">
       <div class="flex items-center justify-between mb-3">
         <h3 class="font-extrabold text-lg text-stone-900">Owner Self-Edit Demo</h3>
         <button id="close-modal-btn" class="text-stone-400 hover:text-stone-800 font-bold text-lg">✕</button>
       </div>
       <p class="text-xs text-stone-600 mb-4">
-        In real life, the cafe owner types into their <strong>Google Sheet</strong>. Test adding a live item or post below to see how it updates the site instantly:
+        In real life, the cafe owner types into their <strong>Google Sheet</strong>. Test adding a live item below to see how it updates the site instantly:
       </p>
       <div class="space-y-3">
         <input id="demo-item-name" type="text" placeholder="New Item Name (e.g. Nutella Waffle)" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
@@ -300,6 +350,7 @@
       address: "Shop 4, Green Park Main Road, Near City College",
       hours: "Mon – Sun: 8:30 AM – 10:30 PM",
       orderCooldownSeconds: 5,   // Cooldown in seconds after clicking Send Order
+      autoSlideMs: 4500,         // Spotlight auto-slide interval (0 to disable)
 
       // Paste published Google Sheet CSV links here (leave empty "" to use default demo data below)
       spotlightCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSMnJrAoKU3sp2ULjmAjsWNDqw3vWtfk6ju8Z92dbn2_Fs9iS60Ies6aFQExFMi6Xt9sxdyG0dyOI2A/pub?gid=0&single=true&output=csv",
@@ -416,13 +467,55 @@
     }
 
     // =========================================================================
-    // 4. RENDER FUNCTIONS
+    // 4. TAB SWITCHING & RENDER FUNCTIONS
     // =========================================================================
+    const validTabs = ["home", "menu", "about", "updates", "team", "location"];
+    let activeTab = "home";
     let currentSlide = 0;
     let activeCategory = "All";
     const cart = {}; // { itemId: quantity }
     let cooldownRemaining = 0;
     let cooldownTimer = null;
+    let autoSlideTimer = null;
+
+    function switchTab(tabName, closeMobile = false) {
+      if (!validTabs.includes(tabName)) tabName = "home";
+      activeTab = tabName;
+
+      document.querySelectorAll(".page-view").forEach(view => {
+        const isTarget = view.id === `view-${tabName}`;
+        view.classList.toggle("hidden", !isTarget);
+        view.classList.remove("view-enter");
+        if (isTarget) {
+          void view.offsetWidth; // trigger reflow for smooth fade-in
+          view.classList.add("view-enter");
+        }
+      });
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `nav-tab px-3 py-1.5 rounded-lg transition ${
+          active
+            ? "bg-amber-700 text-white shadow-sm"
+            : "text-stone-600 hover:text-amber-700 hover:bg-white"
+        }`;
+      });
+
+      document.querySelectorAll(".mobile-nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `mobile-nav-tab text-left px-3 py-2 rounded-lg transition ${
+          active
+            ? "bg-amber-700 text-white"
+            : "bg-stone-100 text-stone-700 hover:bg-amber-50"
+        }`;
+      });
+
+      if (closeMobile) {
+        document.getElementById("mobile-nav").classList.add("hidden");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
     function renderSpotlight() {
       const track = document.getElementById("spotlight-track");
@@ -430,7 +523,7 @@
 
       track.innerHTML = spotlightData.map(slide => `
         <div class="w-full flex-shrink-0 relative min-h-[260px] sm:min-h-[340px] flex items-end p-6 sm:p-10">
-          <img src="${slide.image_url}" alt="${slide.title}" class="absolute inset-0 w-full h-full object-cover opacity-55" />
+          <img src="${slide.image_url}" alt="${slide.title}" class="img-zoom absolute inset-0 w-full h-full object-cover opacity-55" />
           <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-900/50 to-transparent"></div>
           <div class="relative z-10 max-w-xl">
             <span class="inline-block bg-amber-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full mb-2">${slide.badge}</span>
@@ -438,14 +531,14 @@
             <p class="text-xs sm:text-sm text-stone-200 mb-4">${slide.subtitle}</p>
             <div class="flex items-center gap-3">
               <span class="bg-white text-stone-900 font-extrabold text-sm px-3.5 py-1.5 rounded-lg">${slide.price_tag}</span>
-              <a href="#menu" class="text-xs sm:text-sm font-bold text-amber-300 hover:underline">Order Now &#8594;</a>
+              <button type="button" onclick="switchTab('menu')" class="text-xs sm:text-sm font-bold text-amber-300 hover:underline">Order Now &#8594;</button>
             </div>
           </div>
         </div>
       `).join("");
 
       dots.innerHTML = spotlightData.map((_, i) => `
-        <button onclick="goToSlide(${i})" class="w-2.5 h-2.5 rounded-full transition ${i === currentSlide ? 'bg-amber-500 w-6' : 'bg-white/50'}"></button>
+        <button type="button" onclick="goToSlide(${i})" class="h-2.5 rounded-full transition-all duration-300 ${i === currentSlide ? 'bg-amber-500 w-6' : 'bg-white/50 w-2.5'}"></button>
       `).join("");
     }
 
@@ -455,11 +548,43 @@
       renderSpotlight();
     }
 
+    function startAutoSlide() {
+      clearInterval(autoSlideTimer);
+      const ms = Number(CAFE_CONFIG.autoSlideMs) || 0;
+      if (ms <= 0 || spotlightData.length <= 1) return;
+      autoSlideTimer = setInterval(() => {
+        if (activeTab === "home") {
+          goToSlide(currentSlide + 1);
+        }
+      }, ms);
+    }
+
+    function renderHomeBestsellers() {
+      const picks = menuData.slice(0, 3);
+      document.getElementById("home-bestsellers").innerHTML = picks.map(item => `
+        <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm card-lift flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-extrabold text-stone-900 text-sm">${item.name}</span>
+              ${item.tag ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">${item.tag}</span>` : ""}
+            </div>
+            <p class="text-xs text-stone-500 mb-3">${item.description || ""}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+            <span class="font-extrabold text-amber-800 text-sm">₹${item.price}</span>
+            <button type="button" onclick="updateQty(${item.id}, 1)" class="bg-amber-50 hover:bg-amber-700 text-amber-800 hover:text-white border border-amber-300 font-bold text-xs px-3 py-1.5 rounded-lg transition">
+              + Add
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
     function renderMenu() {
       const categories = ["All", ...new Set(menuData.map(i => i.category))];
       document.getElementById("category-tabs").innerHTML = categories.map(cat => `
-        <button onclick="setCategory('${cat}')"
-          class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory === cat ? 'bg-amber-700 text-white' : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'}">
+        <button type="button" onclick="setCategory('${cat}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory === cat ? 'bg-amber-700 text-white shadow-sm' : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'}">
           ${cat}
         </button>
       `).join("");
@@ -468,7 +593,7 @@
       document.getElementById("menu-grid").innerHTML = filtered.map(item => {
         const qty = cart[item.id] || 0;
         return `
-          <div class="bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between gap-4 shadow-sm">
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between gap-4 shadow-sm card-lift">
             <div>
               <div class="flex items-center gap-2 mb-1">
                 <span class="font-extrabold text-stone-900 text-base">${item.name}</span>
@@ -480,20 +605,22 @@
 
             <div class="flex-shrink-0">
               ${qty === 0 ? `
-                <button onclick="updateQty(${item.id}, 1)" class="bg-amber-50 hover:bg-amber-700 text-amber-800 hover:text-white border border-amber-300 font-bold text-xs px-4 py-2 rounded-xl transition">
+                <button type="button" onclick="updateQty(${item.id}, 1)" class="bg-amber-50 hover:bg-amber-700 text-amber-800 hover:text-white border border-amber-300 font-bold text-xs px-4 py-2 rounded-xl active:scale-95 transition">
                   + Add
                 </button>
               ` : `
-                <div class="flex items-center gap-2 bg-amber-700 text-white rounded-xl px-2 py-1">
-                  <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 font-extrabold">-</button>
+                <div class="flex items-center gap-2 bg-amber-700 text-white rounded-xl px-2 py-1 shadow-sm">
+                  <button type="button" onclick="updateQty(${item.id}, -1)" class="w-6 h-6 font-extrabold">-</button>
                   <span class="text-xs font-extrabold min-w-[16px] text-center">${qty}</span>
-                  <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 font-extrabold">+</button>
+                  <button type="button" onclick="updateQty(${item.id}, 1)" class="w-6 h-6 font-extrabold">+</button>
                 </div>
               `}
             </div>
           </div>
         `;
       }).join("");
+
+      renderHomeBestsellers();
     }
 
     function setCategory(cat) {
@@ -587,8 +714,10 @@
 
     function renderFeed() {
       document.getElementById("feed-grid").innerHTML = feedData.map(post => `
-        <article class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm flex flex-col">
-          <img src="${post.image_url}" alt="Cafe update" class="w-full h-48 object-cover" />
+        <article class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm card-lift flex flex-col group">
+          <div class="overflow-hidden">
+            <img src="${post.image_url}" alt="Cafe update" class="img-zoom w-full h-48 object-cover" />
+          </div>
           <div class="p-4 flex-1 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between text-[11px] text-stone-400 font-semibold mb-2">
@@ -604,8 +733,8 @@
 
     function renderTeam() {
       document.getElementById("team-grid").innerHTML = CAFE_CONFIG.team.map(member => `
-        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm text-center">
-          <img src="${member.photo}" alt="${member.name}" class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-amber-600" />
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm card-lift text-center group">
+          <img src="${member.photo}" alt="${member.name}" class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-amber-600 group-hover:scale-105 transition" />
           <h3 class="font-extrabold text-stone-900 text-base">${member.name}</h3>
           <div class="text-xs font-bold text-amber-700 mb-2">${member.role}</div>
           <p class="text-xs text-stone-500 mb-3">${member.bio}</p>
@@ -621,7 +750,6 @@
     // 5. INITIALIZE APP
     // =========================================================================
     async function init() {
-      // Apply review & contact links
       document.getElementById("top-review-btn").href = CAFE_CONFIG.googleReviewUrl;
       document.getElementById("main-review-btn").href = CAFE_CONFIG.googleReviewUrl;
       document.getElementById("footer-review-link").href = CAFE_CONFIG.googleReviewUrl;
@@ -629,7 +757,6 @@
       document.getElementById("biz-address").textContent = CAFE_CONFIG.address;
       document.getElementById("biz-hours").textContent = CAFE_CONFIG.hours;
 
-      // Load live Google Sheets if configured
       const [sheetSpotlight, sheetMenu, sheetFeed] = await Promise.all([
         fetchSheetCSV(CAFE_CONFIG.spotlightCsvUrl),
         fetchSheetCSV(CAFE_CONFIG.menuCsvUrl),
@@ -639,10 +766,17 @@
       if (sheetMenu && sheetMenu.length) menuData = sheetMenu;
       if (sheetFeed && sheetFeed.length) feedData = sheetFeed;
 
+      switchTab("home");
       renderSpotlight();
       renderMenu();
       renderFeed();
       renderTeam();
+      startAutoSlide();
+
+      // Pause spotlight auto-slide on hover
+      const spotlightBox = document.getElementById("spotlight-box");
+      spotlightBox.addEventListener("mouseenter", () => clearInterval(autoSlideTimer));
+      spotlightBox.addEventListener("mouseleave", startAutoSlide);
 
       // Event Listeners
       document.getElementById("prev-slide").onclick = () => goToSlide(currentSlide - 1);
@@ -672,7 +806,7 @@
         modal.classList.add("hidden");
         document.getElementById("demo-item-name").value = "";
         document.getElementById("demo-item-price").value = "";
-        document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
+        switchTab("menu");
       };
     }
 
