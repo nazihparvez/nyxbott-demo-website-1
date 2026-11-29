@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roast & Crumb Cafe | Artisan Coffee & Fresh Bakes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 pb-28">
+
+  <!-- 1. STICKY TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <span class="w-9 h-9 rounded-xl bg-amber-700 text-white font-extrabold flex items-center justify-center text-lg">R</span>
+        <div>
+          <span id="nav-biz-name" class="font-extrabold text-stone-900 text-base sm:text-lg block leading-none">Roast & Crumb</span>
+          <span class="text-[11px] text-amber-700 font-semibold">Artisan Cafe & Bakery</span>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-600">
+        <a href="#deals" class="hover:text-amber-700 transition">Deals</a>
+        <a href="#menu" class="hover:text-amber-700 transition">Menu</a>
+        <a href="#about" class="hover:text-amber-700 transition">About</a>
+        <a href="#updates" class="hover:text-amber-700 transition">Cafe Updates</a>
+        <a href="#team" class="hover:text-amber-700 transition">Team</a>
+        <a href="#location" class="hover:text-amber-700 transition">Location</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a id="top-review-btn" href="https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review" target="_blank"
+           class="hidden sm:inline-flex items-center gap-1 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-2 rounded-lg hover:bg-amber-100 transition">
+          ⭐ 4.9 · Leave Review
+        </a>
+        <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg border border-stone-200 text-stone-700" aria-label="Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Nav -->
+    <div id="mobile-nav" class="hidden md:hidden bg-white border-b border-stone-200 px-4 py-3 space-y-2 text-sm font-semibold">
+      <a href="#deals" class="block py-1.5 text-stone-700">🔥 Spotlight Deals</a>
+      <a href="#menu" class="block py-1.5 text-stone-700">☕ Full Menu & Order</a>
+      <a href="#about" class="block py-1.5 text-stone-700">✨ About Us</a>
+      <a href="#updates" class="block py-1.5 text-stone-700">📸 Cafe Photo Feed</a>
+      <a href="#team" class="block py-1.5 text-stone-700">👋 Meet the Team</a>
+      <a href="#location" class="block py-1.5 text-stone-700">📍 Timings, Reviews & Map</a>
+    </div>
+  </header>
+
+  <!-- 2. SPOTLIGHT DEALS CAROUSEL (Movie-style Arrows + Owner Sheet Sync) -->
+  <section id="deals" class="max-w-5xl mx-auto px-4 pt-6 pb-8">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Featured Offers</span>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-stone-900">Today's Spotlight Deals</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="prev-slide" class="w-9 h-9 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center hover:bg-amber-700 hover:text-white transition" aria-label="Previous Deal">
+          &#8592;
+        </button>
+        <button id="next-slide" class="w-9 h-9 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center hover:bg-amber-700 hover:text-white transition" aria-label="Next Deal">
+          &#8594;
+        </button>
+      </div>
+    </div>
+
+    <div class="relative overflow-hidden rounded-2xl shadow-lg bg-stone-900 text-white">
+      <div id="spotlight-track" class="flex transition-transform duration-500 ease-out">
+        <!-- Slides injected by JS -->
+      </div>
+      <!-- Dots -->
+      <div id="spotlight-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5"></div>
+    </div>
+  </section>
+
+  <!-- 3. MENU & AUTO-TYPED WHATSAPP ORDER BUILDER -->
+  <section id="menu" class="max-w-5xl mx-auto px-4 py-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Order Direct · Zero Commission</span>
+        <h2 class="text-2xl font-extrabold text-stone-900">Our Menu</h2>
+        <p class="text-sm text-stone-500">Tap <strong>+ Add</strong> on items to send your order straight to our WhatsApp.</p>
+      </div>
+      <!-- Category Pills -->
+      <div id="category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </div>
+
+    <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Menu cards injected by JS -->
+    </div>
+  </section>
+
+  <!-- 4. ABOUT US SECTION -->
+  <section id="about" class="max-w-5xl mx-auto px-4 py-8">
+    <div class="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Our Story</span>
+      <h2 id="about-title" class="text-2xl font-extrabold text-stone-900 mt-1 mb-3">Small-Batch Coffee & Freshly Baked Every Morning</h2>
+      <p id="about-text" class="text-stone-600 text-sm sm:text-base leading-relaxed mb-6">
+        Started in 2022, Roast & Crumb was built as a cozy neighborhood hangout for students, remote workers, and coffee lovers. We roast 100% single-origin Chikmagalur beans in small batches and bake our croissants, sourdough pizzas, and brownies fresh every single morning.
+      </p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
+          <div class="text-xl mb-1">☕</div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900">Freshly Roasted</div>
+          <div class="text-[11px] text-stone-500">Chikmagalur Beans</div>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
+          <div class="text-xl mb-1">🥐</div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900">Baked Daily</div>
+          <div class="text-[11px] text-stone-500">Zero Preservatives</div>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
+          <div class="text-xl mb-1">📶</div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900">Free Fast Wi-Fi</div>
+          <div class="text-[11px] text-stone-500">Work & Study Friendly</div>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
+          <div class="text-xl mb-1">🌿</div>
+          <div class="font-bold text-xs sm:text-sm text-stone-900">100% Eggless</div>
+          <div class="text-[11px] text-stone-500">Veg Options Available</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. OWNER'S MINI-BLOG / PHOTO UPDATES FEED -->
+  <section id="updates" class="max-w-5xl mx-auto px-4 py-8">
+    <div class="mb-5">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Fresh From Our Counter</span>
+      <h2 class="text-2xl font-extrabold text-stone-900">Cafe Updates & Photo Feed</h2>
+      <p class="text-sm text-stone-500">Daily bakes, new seasonal drinks & behind-the-scenes moments.</p>
+    </div>
+
+    <div id="feed-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- Feed posts injected by JS -->
+    </div>
+  </section>
+
+  <!-- 6. MEET THE TEAM (With Instagram Handles) -->
+  <section id="team" class="max-w-5xl mx-auto px-4 py-8">
+    <div class="mb-5">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-700">The People Behind Your Cup</span>
+      <h2 class="text-2xl font-extrabold text-stone-900">Meet the Team</h2>
+    </div>
+
+    <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- Team cards injected by JS -->
+    </div>
+  </section>
+
+  <!-- 7. REVIEWS, TIMINGS & GOOGLE MAPS LOCATION -->
+  <section id="location" class="max-w-5xl mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Info & Google Review Card -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Visit Us</span>
+          <h2 class="text-2xl font-extrabold text-stone-900 mt-1 mb-4">Timings & Location</h2>
+
+          <div class="space-y-3 text-sm text-stone-700 mb-6">
+            <p><strong>📍 Address:</strong> <span id="biz-address">Shop 4, Green Park Main Road, Near City College</span></p>
+            <p><strong>⏰ Opening Hours:</strong> <span id="biz-hours">Mon – Sun: 8:30 AM – 10:30 PM</span></p>
+            <p><strong>📞 Phone / WhatsApp:</strong> <a id="biz-phone-link" href="tel:+919876543210" class="text-amber-700 font-bold underline">+91 98765 43210</a></p>
+          </div>
+        </div>
+
+        <!-- Google Review Highlight Box -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-extrabold text-stone-900 text-sm">Loved your visit?</span>
+            <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full border border-amber-200">⭐ 4.9 / 5 on Google</span>
+          </div>
+          <p class="text-xs text-stone-600 mb-3">Your review helps our small local cafe reach more coffee lovers!</p>
+          <a id="main-review-btn" href="https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review" target="_blank"
+             class="block w-full text-center bg-stone-900 hover:bg-stone-800 text-white font-bold text-sm py-2.5 rounded-xl transition">
+            ⭐ Leave a Google Review
+          </a>
+        </div>
+      </div>
+
+      <!-- Google Map Embed -->
+      <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm min-h-[280px]">
+        <iframe
+          id="map-iframe"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.001696423075!2d77.5945627!3d12.9715987!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae1670c9b44e6d%3A0xf8dfc3e8517e4fe0!2sBengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1700000000000"
+          class="w-full h-full min-h-[300px] border-0"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. PROFESSIONAL CONCLUSION / FOOTER -->
+  <footer class="bg-stone-900 text-stone-300 mt-8">
+    <div class="max-w-5xl mx-auto px-4 py-10">
+      <div class="flex flex-col sm:flex-row justify-between gap-6 pb-8 border-b border-stone-800">
+        <div class="max-w-md">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-8 h-8 rounded-lg bg-amber-600 text-white font-extrabold flex items-center justify-center">R</span>
+            <span class="font-extrabold text-white text-lg">Roast & Crumb Cafe</span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-400 leading-relaxed">
+            Great coffee, warm bakes, and good company. Drop by for a quick espresso, order your favorites directly on WhatsApp, or follow our daily updates online.
+          </p>
+        </div>
+
+        <div class="flex gap-8 text-xs sm:text-sm">
+          <div class="space-y-2">
+            <div class="font-bold text-white uppercase tracking-wider text-xs">Quick Links</div>
+            <a href="#deals" class="block hover:text-amber-400">Spotlight Deals</a>
+            <a href="#menu" class="block hover:text-amber-400">Order Menu</a>
+            <a href="#updates" class="block hover:text-amber-400">Cafe Updates</a>
+            <a href="#team" class="block hover:text-amber-400">Our Team</a>
+          </div>
+          <div class="space-y-2">
+            <div class="font-bold text-white uppercase tracking-wider text-xs">Connect</div>
+            <a id="footer-wa-link" href="https://wa.me/919876543210" target="_blank" class="block hover:text-amber-400">WhatsApp Chat</a>
+            <a id="footer-review-link" href="https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review" target="_blank" class="block hover:text-amber-400">Google Reviews</a>
+            <a href="#location" class="block hover:text-amber-400">Find Us on Map</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-2">
+        <p>© 2026 Roast & Crumb Cafe. All rights reserved.</p>
+        <p>Built for fast mobile ordering · Powered by Google Sheets</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- STICKY BOTTOM WHATSAPP ORDER BAR (Appears when items are added) -->
+  <div id="order-bar" class="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-stone-200 shadow-2xl px-4 py-3 transform translate-y-full transition-transform duration-300">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs text-stone-500 font-semibold"><span id="cart-count">0</span> items selected</div>
+        <div class="text-base sm:text-lg font-extrabold text-stone-900">Total: ₹<span id="cart-total">0</span></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="clear-cart-btn" class="text-xs font-bold text-stone-500 hover:text-red-600 px-2 py-2">Clear</button>
+        <button id="whatsapp-order-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md flex items-center gap-2 transition">
+          <span>Send Order on WhatsApp</span>
+          <span>&#8594;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING OWNER DEMO BUTTON (To show clients how easy sheet updates are!) -->
+  <button id="owner-demo-btn" class="fixed bottom-20 right-4 z-40 bg-stone-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-full shadow-lg border border-stone-700 hover:bg-amber-700 transition">
+    🛠️ Owner Sheet Demo
+  </button>
+
+  <!-- OWNER DEMO MODAL -->
+  <div id="owner-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-extrabold text-lg text-stone-900">Owner Self-Edit Demo</h3>
+        <button id="close-modal-btn" class="text-stone-400 hover:text-stone-800 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-stone-600 mb-4">
+        In real life, the cafe owner types into their <strong>Google Sheet</strong>. Test adding a live item or post below to see how it updates the site instantly:
+      </p>
+      <div class="space-y-3">
+        <input id="demo-item-name" type="text" placeholder="New Item Name (e.g. Nutella Waffle)" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="demo-item-price" type="number" placeholder="Price (e.g. 180)" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="demo-item-cat" type="text" value="Specials" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <button id="demo-add-btn" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm py-2.5 rounded-xl transition">
+          + Add to Live Menu Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CLIENT CONFIGURATION (Edit ONLY this block for each new client!)
+    // =========================================================================
+    const CAFE_CONFIG = {
+      businessName: "Roast & Crumb Cafe",
+      whatsappNumber: "919876543210", // Country code + 10-digit number (no + sign)
+      googleReviewUrl: "https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review",
+      address: "Shop 4, Green Park Main Road, Near City College",
+      hours: "Mon – Sun: 8:30 AM – 10:30 PM",
+
+      // Paste published Google Sheet CSV links here (leave empty "" to use default demo data below)
+      spotlightCsvUrl: "",
+      menuCsvUrl: "",
+      feedCsvUrl: "",
+
+      // Team Members (Set once for the client)
+      team: [
+        {
+          name: "Aarav Nair",
+          role: "Founder & Head Roaster",
+          bio: "Obsessed with single-origin pour-overs and perfecting sourdough crusts.",
+          insta: "aarav.brews",
+          photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80"
+        },
+        {
+          name: "Meera Krishnan",
+          role: "Head Pastry Chef",
+          bio: "Creates our 100% eggless croissants, tiramisu cups & weekend specials.",
+          insta: "meera.bakes",
+          photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80"
+        },
+        {
+          name: "Rohan Das",
+          role: "Lead Barista",
+          bio: "Latte art champion and the mastermind behind our Vietnamese Iced Coffee.",
+          insta: "rohan.latteart",
+          photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80"
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. DEFAULT DEMO DATA (Automatically replaced when Google Sheet CSV is linked)
+    // =========================================================================
+    let spotlightData = [
+      {
+        badge: "🔥 WEEKEND COMBO",
+        title: "2 Iced Lattes + Garlic Cheese Focaccia",
+        subtitle: "Perfect evening hangout combo. Freshly brewed & baked to order.",
+        price_tag: "₹349 Only",
+        image_url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1000&q=80"
+      },
+      {
+        badge: "🍕 FRESH OVEN DEAL",
+        title: "Buy Any 2 Wood-Fired Pizzas, Get Brownie Free",
+        subtitle: "Valid all week on WhatsApp pickup & dine-in orders.",
+        price_tag: "Save ₹140",
+        image_url: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=80"
+      },
+      {
+        badge: "🎓 STUDENT SPECIAL",
+        title: "Flat 15% Off on All Cold Brews & Sandwiches",
+        subtitle: "Show your college ID at the counter between 12 PM – 5 PM.",
+        price_tag: "15% OFF",
+        image_url: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80"
+      }
+    ];
+
+    let menuData = [
+      { id: 1, category: "Coffee", name: "Classic Iced Latte", price: 140, tag: "Bestseller", description: "Double shot espresso poured over chilled milk and ice." },
+      { id: 2, category: "Coffee", name: "Vietnamese Cold Coffee", price: 160, tag: "Strong", description: "Dark roast drip coffee sweetened with condensed milk." },
+      { id: 3, category: "Coffee", name: "Hazelnut Cappuccino", price: 150, tag: "Hot", description: "Velvety steamed milk with roasted hazelnut syrup." },
+      { id: 4, category: "Pizza & Savory", name: "Farmhouse Sourdough Pizza", price: 290, tag: "Veg", description: "8-inch hand-stretched sourdough with bell peppers, olives & mozzarella." },
+      { id: 5, category: "Pizza & Savory", name: "Margherita Basil Pizza", price: 240, tag: "Classic", description: "San Marzano style tomato sauce, fresh basil & extra cheese." },
+      { id: 6, category: "Bakes", name: "Butter Croissant", price: 110, tag: "Fresh", description: "Flaky, golden 27-layer French butter croissant." },
+      { id: 7, category: "Bakes", name: "Fudge Walnut Brownie", price: 130, tag: "Eggless", description: "Warm dark chocolate brownie loaded with roasted walnuts." }
+    ];
+
+    let feedData = [
+      {
+        date: "2 hours ago",
+        tag: "Fresh Batch",
+        caption: "Just pulled a fresh tray of Belgian Chocolate Croissants out of the oven! Come grab yours while they're warm.",
+        image_url: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        date: "Yesterday",
+        tag: "New Drink",
+        caption: "Introducing our Mango Matcha Iced Latte for summer! Refreshing, earthy, and lightly sweetened.",
+        image_url: "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        date: "3 days ago",
+        tag: "Weekend Vibes",
+        caption: "Thank you for a packed house this Saturday! Acoustic jam night returns next Friday at 7 PM.",
+        image_url: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80"
+      }
+    ];
+
+    // =========================================================================
+    // 3. GOOGLE SHEET CSV PARSER (Lets Owner Edit Deals, Menu & Feed)
+    // =========================================================================
+    async function fetchSheetCSV(url) {
+      if (!url) return null;
+      try {
+        const res = await fetch(url);
+        const text = await res.text();
+        const rows = text.split("\n").map(r => r.trim()).filter(Boolean);
+        const headers = rows[0].split(",").map(h => h.trim().replace(/^"|"$/g, ""));
+        return rows.slice(1).map((row, idx) => {
+          const cols = row.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || row.split(",");
+          const obj = { id: idx + 100 };
+          headers.forEach((h, i) => {
+            obj[h] = (cols[i] || "").replace(/^"|"$/g, "").trim();
+          });
+          if (obj.price) obj.price = Number(obj.price) || 0;
+          return obj;
+        });
+      } catch (e) {
+        console.warn("Could not load sheet CSV, using fallback data:", e);
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDER FUNCTIONS
+    // =========================================================================
+    let currentSlide = 0;
+    let activeCategory = "All";
+    const cart = {}; // { itemId: quantity }
+
+    function renderSpotlight() {
+      const track = document.getElementById("spotlight-track");
+      const dots = document.getElementById("spotlight-dots");
+
+      track.innerHTML = spotlightData.map(slide => `
+        <div class="w-full flex-shrink-0 relative min-h-[260px] sm:min-h-[340px] flex items-end p-6 sm:p-10">
+          <img src="${slide.image_url}" alt="${slide.title}" class="absolute inset-0 w-full h-full object-cover opacity-55" />
+          <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-900/50 to-transparent"></div>
+          <div class="relative z-10 max-w-xl">
+            <span class="inline-block bg-amber-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full mb-2">${slide.badge}</span>
+            <h2 class="text-xl sm:text-3xl font-extrabold leading-tight mb-2">${slide.title}</h2>
+            <p class="text-xs sm:text-sm text-stone-200 mb-4">${slide.subtitle}</p>
+            <div class="flex items-center gap-3">
+              <span class="bg-white text-stone-900 font-extrabold text-sm px-3.5 py-1.5 rounded-lg">${slide.price_tag}</span>
+              <a href="#menu" class="text-xs sm:text-sm font-bold text-amber-300 hover:underline">Order Now &#8594;</a>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      dots.innerHTML = spotlightData.map((_, i) => `
+        <button onclick="goToSlide(${i})" class="w-2.5 h-2.5 rounded-full transition ${i === currentSlide ? 'bg-amber-500 w-6' : 'bg-white/50'}"></button>
+      `).join("");
+    }
+
+    function goToSlide(index) {
+      currentSlide = (index + spotlightData.length) % spotlightData.length;
+      document.getElementById("spotlight-track").style.transform = `translateX(-${currentSlide * 100}%)`;
+      renderSpotlight();
+    }
+
+    function renderMenu() {
+      const categories = ["All", ...new Set(menuData.map(i => i.category))];
+      document.getElementById("category-tabs").innerHTML = categories.map(cat => `
+        <button onclick="setCategory('${cat}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory === cat ? 'bg-amber-700 text-white' : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'}">
+          ${cat}
+        </button>
+      `).join("");
+
+      const filtered = activeCategory === "All" ? menuData : menuData.filter(i => i.category === activeCategory);
+      document.getElementById("menu-grid").innerHTML = filtered.map(item => {
+        const qty = cart[item.id] || 0;
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 flex items-center justify-between gap-4 shadow-sm">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-extrabold text-stone-900 text-base">${item.name}</span>
+                ${item.tag ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">${item.tag}</span>` : ""}
+              </div>
+              <p class="text-xs text-stone-500 mb-2">${item.description || ""}</p>
+              <div class="font-extrabold text-amber-800 text-sm">₹${item.price}</div>
+            </div>
+
+            <div class="flex-shrink-0">
+              ${qty === 0 ? `
+                <button onclick="updateQty(${item.id}, 1)" class="bg-amber-50 hover:bg-amber-700 text-amber-800 hover:text-white border border-amber-300 font-bold text-xs px-4 py-2 rounded-xl transition">
+                  + Add
+                </button>
+              ` : `
+                <div class="flex items-center gap-2 bg-amber-700 text-white rounded-xl px-2 py-1">
+                  <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 font-extrabold">-</button>
+                  <span class="text-xs font-extrabold min-w-[16px] text-center">${qty}</span>
+                  <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 font-extrabold">+</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderMenu();
+    }
+
+    function updateQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderMenu();
+      updateOrderBar();
+    }
+
+    function updateOrderBar() {
+      const entries = Object.entries(cart);
+      const bar = document.getElementById("order-bar");
+      if (entries.length === 0) {
+        bar.classList.add("translate-y-full");
+        return;
+      }
+      let totalItems = 0;
+      let totalPrice = 0;
+      entries.forEach(([id, qty]) => {
+        const item = menuData.find(m => m.id == id);
+        if (item) {
+          totalItems += qty;
+          totalPrice += item.price * qty;
+        }
+      });
+      document.getElementById("cart-count").textContent = totalItems;
+      document.getElementById("cart-total").textContent = totalPrice;
+      bar.classList.remove("translate-y-full");
+    }
+
+    function sendWhatsAppOrder() {
+      const entries = Object.entries(cart);
+      if (!entries.length) return;
+      let lines = [`Hi ${CAFE_CONFIG.businessName}! I'd like to place an order:`, ""];
+      let total = 0;
+      entries.forEach(([id, qty]) => {
+        const item = menuData.find(m => m.id == id);
+        if (item) {
+          const sub = item.price * qty;
+          total += sub;
+          lines.push(`• ${qty}x ${item.name} — ₹${sub}`);
+        }
+      });
+      lines.push("", `*Total: ₹${total}*`, "Please confirm availability & prep time!");
+      const url = `https://wa.me/${CAFE_CONFIG.whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank");
+    }
+
+    function renderFeed() {
+      document.getElementById("feed-grid").innerHTML = feedData.map(post => `
+        <article class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm flex flex-col">
+          <img src="${post.image_url}" alt="Cafe update" class="w-full h-48 object-cover" />
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-stone-400 font-semibold mb-2">
+                <span class="bg-stone-100 text-stone-700 px-2 py-0.5 rounded-full">${post.tag || "Update"}</span>
+                <span>${post.date}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">${post.caption}</p>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderTeam() {
+      document.getElementById("team-grid").innerHTML = CAFE_CONFIG.team.map(member => `
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm text-center">
+          <img src="${member.photo}" alt="${member.name}" class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-amber-600" />
+          <h3 class="font-extrabold text-stone-900 text-base">${member.name}</h3>
+          <div class="text-xs font-bold text-amber-700 mb-2">${member.role}</div>
+          <p class="text-xs text-stone-500 mb-3">${member.bio}</p>
+          <a href="https://instagram.com/${member.insta}" target="_blank"
+             class="inline-flex items-center gap-1 text-xs font-bold bg-stone-100 hover:bg-pink-50 text-stone-800 hover:text-pink-600 px-3 py-1.5 rounded-full transition">
+            📸 @${member.insta}
+          </a>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 5. INITIALIZE APP
+    // =========================================================================
+    async function init() {
+      // Apply review & contact links
+      document.getElementById("top-review-btn").href = CAFE_CONFIG.googleReviewUrl;
+      document.getElementById("main-review-btn").href = CAFE_CONFIG.googleReviewUrl;
+      document.getElementById("footer-review-link").href = CAFE_CONFIG.googleReviewUrl;
+      document.getElementById("footer-wa-link").href = `https://wa.me/${CAFE_CONFIG.whatsappNumber}`;
+      document.getElementById("biz-address").textContent = CAFE_CONFIG.address;
+      document.getElementById("biz-hours").textContent = CAFE_CONFIG.hours;
+
+      // Load live Google Sheets if configured
+      const [sheetSpotlight, sheetMenu, sheetFeed] = await Promise.all([
+        fetchSheetCSV(CAFE_CONFIG.spotlightCsvUrl),
+        fetchSheetCSV(CAFE_CONFIG.menuCsvUrl),
+        fetchSheetCSV(CAFE_CONFIG.feedCsvUrl)
+      ]);
+      if (sheetSpotlight && sheetSpotlight.length) spotlightData = sheetSpotlight;
+      if (sheetMenu && sheetMenu.length) menuData = sheetMenu;
+      if (sheetFeed && sheetFeed.length) feedData = sheetFeed;
+
+      renderSpotlight();
+      renderMenu();
+      renderFeed();
+      renderTeam();
+
+      // Event Listeners
+      document.getElementById("prev-slide").onclick = () => goToSlide(currentSlide - 1);
+      document.getElementById("next-slide").onclick = () => goToSlide(currentSlide + 1);
+      document.getElementById("whatsapp-order-btn").onclick = sendWhatsAppOrder;
+      document.getElementById("clear-cart-btn").onclick = () => {
+        Object.keys(cart).forEach(k => delete cart[k]);
+        renderMenu();
+        updateOrderBar();
+      };
+      document.getElementById("mobile-menu-btn").onclick = () => {
+        document.getElementById("mobile-nav").classList.toggle("hidden");
+      };
+
+      // Owner Demo Modal
+      const modal = document.getElementById("owner-modal");
+      document.getElementById("owner-demo-btn").onclick = () => modal.classList.remove("hidden");
+      document.getElementById("close-modal-btn").onclick = () => modal.classList.add("hidden");
+      document.getElementById("demo-add-btn").onclick = () => {
+        const name = document.getElementById("demo-item-name").value.trim();
+        const price = Number(document.getElementById("demo-item-price").value);
+        const cat = document.getElementById("demo-item-cat").value.trim() || "Specials";
+        if (!name || !price) return alert("Enter item name and price!");
+        menuData.unshift({ id: Date.now(), category: cat, name, price, tag: "New", description: "Added live via Owner Sheet Demo!" });
+        activeCategory = "All";
+        renderMenu();
+        modal.classList.add("hidden");
+        document.getElementById("demo-item-name").value = "";
+        document.getElementById("demo-item-price").value = "";
+        document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
+      };
+    }
+
+    init();
+  </script>
+</body>
+</html>
